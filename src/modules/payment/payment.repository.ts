@@ -1,6 +1,6 @@
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { PaymentRepositoryInterface } from "./payment.repository.interface.js";
-import type { CreatePaymentDto, Payment } from "./interfaces.js";
+import type { Payment, PaymentCreateInterface } from "./interfaces.js";
 import { Injectable } from "@nestjs/common";
 
 @Injectable()
@@ -15,13 +15,13 @@ export class PaymentRepository implements PaymentRepositoryInterface {
         return payment;
     }
 
-    async createPayment(createPaymentDto: CreatePaymentDto): Promise<Payment | null> {
-        
+    async createPayment(createPaymentData: PaymentCreateInterface): Promise<Payment> {
+
         const payment = await this.prisma.db.orm.public.Payment.create({
-            paymentId: createPaymentDto.orderId,
-            paymentMethod: 'PIX',
-            amount: createPaymentDto.totalAmount,
-            status: 'PENDING',
+            paymentId: createPaymentData.paymentId,
+            paymentMethod: createPaymentData.paymentMethod,
+            amount: createPaymentData.amount,
+            status: createPaymentData.status,
         })
 
         return payment;
@@ -39,6 +39,7 @@ export class PaymentRepository implements PaymentRepositoryInterface {
             status: 'PAID',
             paidAt: new Date(),
         })
+        
         return payment;
     }
 

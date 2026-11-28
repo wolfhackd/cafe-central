@@ -1,6 +1,8 @@
-import { Injectable } from "@nestjs/common";
+import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { PaymentRepository } from "./payment.repository.js";
 import { OrderService } from "../order/order.service.js";
+import type { Payment, PaymentCreateDto, PaymentCreateInterface } from "./interfaces.js";
+import { PaymentStrategyFactory } from "./strategies/payment-strategy.factory.js";
 
 
 
@@ -9,29 +11,39 @@ export class PaymentService {
     constructor(
         private readonly paymentRepository: PaymentRepository,
         private readonly orderService: OrderService,
+        private readonly paymentStrategyFactory: PaymentStrategyFactory,
     ){}
 
-    async createPayment(orderId: string){
-        //Verificar se order id existe
-        const order = await this.orderService.findOrderById(orderId);
+    async createPayment(createPaymentDto: PaymentCreateDto): Promise<Payment> {
+
+        const order = await this.orderService.findOrderById(createPaymentDto.orderId);
         if(!order){
-            return null;
-        }
-        //Verificar se existe pagamento associado, se existir e caso esteja em pendente eu posso criar outro para substitui-lo
-        const existingPayment = await this.paymentRepository.findPaymentByOrderId(orderId);
-        
-        if(!existingPayment){
-            return this.paymentRepository.createPayment({
-                orderId: order.id,
-                totalAmount: order.totalAmount,
-            });
+            throw new NotFoundException('Order not found');
         }
 
-        if(existingPayment.status === 'PENDING'){
-            return existingPayment;
+        const existingPayment = await this.paymentRepository.findPaymentByOrderId(createPaymentDto.orderId);
+
+        if(existingPayment){
+            if (
+                existingPayment.status === 'PENDING'
+                && existingPayment.paymentMethod === createPaymentDto.paymentMethod
+            ) {
+                return existingPayment;
+            }
+
+            throw new ConflictException('A payment already exists for this order');
         }
 
-        return null;
+        const strategy = this.paymentStrategyFactory.getStrategy(createPaymentDto.paymentMethod);
+        const paymentInformation: PaymentCreateInterface = {
+            paymentId: order.id,
+            paymentMethod: createPaymentDto.paymentMethod,
+            amount: order.totalAmount,
+            status: 'PENDING',
+        };
+        const paymentExecution = await strategy.execute(paymentInformation);
+
+        return this.paymentRepository.createPayment(paymentExecution);
     }
     
 }

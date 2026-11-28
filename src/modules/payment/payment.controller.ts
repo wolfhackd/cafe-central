@@ -1,5 +1,6 @@
 import { Body, Controller, Post } from "@nestjs/common";
 import { PaymentService } from "./payment.service.js";
+import { PaymentCreateDto } from "./interfaces.js";
 
 
 
@@ -8,7 +9,7 @@ export class PaymentController {
     constructor(private readonly paymentService: PaymentService){}
 
     @Post('create')
-    async createPayment(@Body('orderId') orderId: string){
-        return this.paymentService.createPayment(orderId);
+    async createPayment(@Body() createPaymentDto: PaymentCreateDto){
+        return this.paymentService.createPayment(createPaymentDto);
     }
 }

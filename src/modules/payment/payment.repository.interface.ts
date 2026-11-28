@@ -1,9 +1,9 @@
-import type { CreatePaymentDto, Payment } from "./interfaces.js";
+import type { Payment, PaymentCreateInterface } from "./interfaces.js";
 
 
 export interface PaymentRepositoryInterface {
     //Atualiza a ordem de pagamento para pagando e escolhe a forma de pagamento fictício (PENDING)
-    createPayment(createPaymentDto: CreatePaymentDto): Promise<Payment | null>;
+    createPayment(createPaymentData: PaymentCreateInterface): Promise<Payment>;
     //Preciso que retorne a ordem pra atualizar a confirmação de pagamento e atualiza para pago (PAID)
     confirmPayment(orderId: string): Promise<Payment | null>;
     //Preciso de uma rota que cancele o pagamento (CANCELLED)

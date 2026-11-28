@@ -1,26 +1,28 @@
-import { IsString, IsUUID, Matches } from "class-validator";
+import { IsIn, IsUUID } from "class-validator";
 
 export type PaymentStatus = 'PENDING' | 'PAID' | 'CANCELLED' | 'FAILED';
 export type PaymentMethod = 'CREDIT_CARD' | 'DEBIT_CARD' | 'PIX' | 'CASH';
 
-export class CreatePaymentDto {
-    @IsString()
-    @Matches(/^(?=.*[1-9])(?:0|[1-9]\d*)(?:\.\d{1,2})?$/, {
-    message: 'totalAmount deve ser um valor positivo com até 2 casas decimais',
-    })
-    totalAmount: string;
-
-    @IsString()
+export class PaymentCreateDto {
     @IsUUID()
-    orderId: string;
+    orderId!: string;
+
+    @IsIn(['CREDIT_CARD', 'DEBIT_CARD', 'PIX', 'CASH'])
+    paymentMethod!: PaymentMethod;
 }
 
 export interface Payment {
     paymentId: string;
-    paymentMethod: string;
+    paymentMethod: PaymentMethod;
     amount: string;
-    status: string;
+    status: PaymentStatus;
     createdAt: Date;
     paidAt: Date | null;
+}
 
+export interface PaymentCreateInterface {
+    paymentId: string;
+    paymentMethod: PaymentMethod;
+    amount: string;
+    status: PaymentStatus;
 }
