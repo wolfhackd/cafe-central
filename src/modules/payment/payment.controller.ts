@@ -12,4 +12,9 @@ export class PaymentController {
     async createPayment(@Body() createPaymentDto: PaymentCreateDto){
         return this.paymentService.createPayment(createPaymentDto);
     }
+
+    @Post('confirm')
+    async confirmPayment(@Body() dto: {orderId: string}){
+        return this.paymentService.confirmPayment(dto.orderId);
+    }
 }

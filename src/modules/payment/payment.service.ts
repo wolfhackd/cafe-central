@@ -46,5 +46,8 @@ export class PaymentService {
         return this.paymentRepository.createPayment(paymentExecution);
     }
     
+    async confirmPayment(orderId: string): Promise<Payment | null> {
+        return this.paymentRepository.confirmPayment(orderId);
+    }
 }
 
