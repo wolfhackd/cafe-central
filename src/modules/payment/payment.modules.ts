@@ -6,11 +6,12 @@ import { PaymentRepository } from "./payment.repository.js";
 import { OrderModule } from "../order/order.module.js";
 import { CashStrategy } from "./strategies/cash.strategy.js";
 import { PaymentStrategyFactory } from "./strategies/payment-strategy.factory.js";
+import { PixStrategy } from "./strategies/pix.strategy.js";
 
 @Module({
     controllers: [PaymentController],
     imports: [PrismaModule, OrderModule],
-    providers: [PaymentService, PaymentRepository,CashStrategy,PaymentStrategyFactory],
+    providers: [PaymentService, PaymentRepository,CashStrategy,PixStrategy,PaymentStrategyFactory],
     exports: [PaymentService],
 })
 export class PaymentModule {}
