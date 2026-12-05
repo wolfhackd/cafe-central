@@ -9,10 +9,10 @@ import {
     UseGuards,
     ValidationPipe,
 } from "@nestjs/common";
-import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard.js";
-import { RolesGuard } from "../auth/guards/roles.guard.js";
-import { Role } from "../auth/enums/role.enum.js";
-import { Roles } from "../auth/decorator/role.decorators.js";
+import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard.js";
+import { RolesGuard } from "../../auth/guards/roles.guard.js";
+import { Role } from "../../auth/enums/role.enum.js";
+import { Roles } from "../../auth/decorator/role.decorators.js";
 import { AddOrderItemDto, UpdateOrderItemDto } from "./interfaces.js";
 import type { OrderItem } from "./interfaces.js";
 import { OrderItemService } from "./orderItem.service.js";

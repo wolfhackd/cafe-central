@@ -1,8 +1,8 @@
 import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
-import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard.js";
-import { RolesGuard } from "../auth/guards/roles.guard.js";
+import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard.js";
+import { RolesGuard } from "../../auth/guards/roles.guard.js";
 import { OrderItemController } from "./orderItem.controller.js";
 import { OrderItemService } from "./orderItem.service.js";
 

@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common";
 import type { OrderItemRepositoryInterface } from "./orderItem.repository.interface.js";
-import { PrismaService } from "../../prisma/prisma.service.js";
 import type {
     AddOrderItemResult,
     DeleteOrderResult,
@@ -8,6 +7,7 @@ import type {
     RemoveOrderItemResult,
     UpdateOrderItemResult,
 } from "./interfaces.js";
+import { PrismaService } from "../../../prisma/prisma.service.js";
 
 @Injectable()
 export class OrderItemRepository implements OrderItemRepositoryInterface {
