@@ -17,4 +17,5 @@ export class PaymentController {
     async confirmPayment(@Body() dto: {orderId: string}){
         return this.paymentService.confirmPayment(dto.orderId);
     }
+    //Para resolver o problema de reembolso eu deveria criar um endpoint para reembolso, mas como não foi pedido, não vou fazer.
 }

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Injectable, Param, Post, UseGuards } from "@nestjs/common";
+import { Controller, Get, Param, Post, UseGuards } from "@nestjs/common";
 import { OrderService } from "./order.service.js";
 import { Order } from "./interfaces.js";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard.js";
@@ -31,6 +31,12 @@ export class OrderController {
     @Public()
     async findOrderById(@Param("orderId") orderId: string): Promise<Order | null> {
         return this.orderService.findOrderById(orderId);
+    }
+
+    @Post("/:orderId/delete")
+    @Roles(Role.ADMIN, Role.EMPLOYEE)
+    async deleteOrder(@Param("orderId") orderId: string): Promise<void> {
+        return this.orderService.deleteOrder(orderId);
     }
     
 }

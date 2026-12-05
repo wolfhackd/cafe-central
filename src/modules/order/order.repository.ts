@@ -22,5 +22,9 @@ export class OrderRepository implements OrderRepositoryInterface {
         return await this.prisma.db.orm.public.Order.whereUnique({ id: orderId }).include('payment').first();
     }
 
+    async deleteOrder(orderId: string): Promise<void> {
+        await this.prisma.db.orm.public.Order.whereUnique({ id: orderId }).delete();
+    }
+
     
 }

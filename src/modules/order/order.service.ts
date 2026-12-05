@@ -17,4 +17,8 @@ export class OrderService {
     async findOrderById(id:string): Promise<Order| null>{
         return this.orderRepository.findOrderById(id);
     }
+
+    async deleteOrder(id:string): Promise<void>{
+        return this.orderRepository.deleteOrder(id);
+    }
 }

@@ -23,6 +23,18 @@ Sistema de gerenciamento de vendas e pedidos para um café.
 -[x] Buscar Produto por identificador(Get)
 -[x] Apagar Produto(Delete)
 
+# Payment
+- [x] Criação de Pagamento(Post)
+- [x] Confirmação de Pagamento(Post)
+
+
+# Order
+- [x] Módulo Order
+- [x] Criação de Order(Post)
+- [x] Listar Orders(Get)
+- [x] Buscar Order por identificador(Get)
+- [] Apagar Order(Delete)
+
 # Employee
 - [x] Módulo Employee
 - [x] Criação de Employee(Post)
