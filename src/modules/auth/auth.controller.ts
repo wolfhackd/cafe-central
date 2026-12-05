@@ -1,7 +1,8 @@
-import { Body, Controller, Post, Res } from "@nestjs/common";
+import { Body, Controller, Post, Res, UseGuards } from "@nestjs/common";
 import type { Response } from "express";
 import { AuthService } from "./auth.service.js";
 import { LoginDto } from "./interface.js";
+import { JwtAuthGuard } from "./guards/jwt-auth.guard.js";
 
 @Controller()
 export class AuthController {
@@ -23,5 +24,18 @@ export class AuthController {
         });
 
         return result;
+    }
+
+    @Post('logout')
+    @UseGuards(JwtAuthGuard)
+    async logout(@Res({ passthrough: true }) response: Response) {
+        response.clearCookie('access_token', {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/',
+        });
+
+        return { message: 'Logout realizado com sucesso' };
     }
 }

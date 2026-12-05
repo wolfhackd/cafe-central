@@ -24,6 +24,7 @@ export class ProductController {
     constructor(private readonly productService: ProductService) {}
 
     @Post()
+    @Roles(Role.ADMIN)
     async createProduct(
         @Body(new ValidationPipe({
             whitelist: true,

@@ -8,6 +8,8 @@ import { ProductRepository } from './product.repository.js';
 import { CategoryRepository } from '../category/category.repository.js';
 import type { Product } from './interfaces.js';
 import { CreateProductDto } from './interfaces.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
 
 describe('ProductController', () => {
     let controller: ProductController;
@@ -20,7 +22,7 @@ describe('ProductController', () => {
         createProduct = vi.fn();
         findProductById = vi.fn();
         deleteProductById = vi.fn().mockResolvedValue(true);
-        const module: TestingModule = await Test.createTestingModule({
+        const moduleBuilder = Test.createTestingModule({
             controllers: [ProductController],
             providers: [
                 ProductService,
@@ -38,7 +40,13 @@ describe('ProductController', () => {
                     },
                 },
             ],
-        }).compile();
+        });
+        const module: TestingModule = await moduleBuilder
+            .overrideGuard(JwtAuthGuard)
+            .useValue({ canActivate: () => true })
+            .overrideGuard(RolesGuard)
+            .useValue({ canActivate: () => true })
+            .compile();
 
         controller = module.get<ProductController>(ProductController);
         app = module.createNestApplication();

@@ -27,13 +27,14 @@ Sistema de gerenciamento de vendas e pedidos para um café.
 - [x] Criação de Pagamento(Post)
 - [x] Confirmação de Pagamento(Post)
 
-
 # Order
 - [x] Módulo Order
 - [x] Criação de Order(Post)
 - [x] Listar Orders(Get)
 - [x] Buscar Order por identificador(Get)
-- [] Apagar Order(Delete)
+- [x] Apagar Order(Delete)
+
+# OrderItem
 
 # Employee
 - [x] Módulo Employee
@@ -49,12 +50,12 @@ Sistema de gerenciamento de vendas e pedidos para um café.
 ## Ideias
 
 - Eu posso criar um operador apenas para o online(Employee Role, E o nome: Online).
-
+- Rastreador de ordens
+- Comanda de cozinha
 
 ## Em desenvolvimento
 - [ ] Atualizar produto
 - [ ] Módulo Employee
-- [ ] Módulo Order
 - [ ] Módulo OrderItem
 - [ ] Módulo de Cliente
 
