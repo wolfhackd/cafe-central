@@ -1,4 +1,5 @@
-import { Controller, Get, Param, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
 import { OrderService } from "./order.service.js";
 import { Order } from "./interfaces.js";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard.js";
@@ -6,8 +7,6 @@ import { RolesGuard } from "../auth/guards/roles.guard.js";
 import { Roles } from "../auth/decorator/role.decorators.js";
 import { Role } from "../auth/enums/role.enum.js";
 import { Public } from "../auth/decorator/public.decorator.js";
-
-
 
 
 @Controller('order')
@@ -37,6 +36,16 @@ export class OrderController {
     @Roles(Role.ADMIN, Role.EMPLOYEE)
     async deleteOrder(@Param("orderId") orderId: string): Promise<void> {
         return this.orderService.deleteOrder(orderId);
+    }
+
+    @Post("/:orderId/cancel")
+    @Roles(Role.ADMIN, Role.EMPLOYEE)
+    async cancelOrder(
+        @Param("orderId") orderId: string,
+        @Body("cancelReason") cancelReason: string,
+        @Req() req: Request & { user: { id: string } },
+    ): Promise<string> {
+        return this.orderService.cancelOrder(orderId, cancelReason, req.user.id);
     }
     
 }

@@ -52,6 +52,7 @@ Sistema de gerenciamento de vendas e pedidos para um café.
 - Eu posso criar um operador apenas para o online(Employee Role, E o nome: Online).
 - Rastreador de ordens
 - Comanda de cozinha
+- Ponto de melhora No Payment, o paymentId é ao mesmo tempo chave primária e chave estrangeira do pedido (fields: [paymentId]). Isso força um pagamento por pedido, com o mesmo id. Funciona agora, mas bloqueia pagamento dividido (parte dinheiro, parte cartão) e tentativa de pagamento recusada seguida de outra. Se esses casos puderem aparecer, o ideal é um orderId separado. Se não, deixe como está e não gaste tempo nisso agora.
 
 ## Em desenvolvimento
 - [ ] Atualizar produto

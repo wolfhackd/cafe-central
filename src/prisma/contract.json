@@ -47,6 +47,10 @@
               {
                 "name": "COMPLETE",
                 "value": "COMPLETE"
+              },
+              {
+                "name": "CANCELLED",
+                "value": "CANCELLED"
               }
             ]
           },
@@ -89,6 +93,10 @@
               {
                 "name": "CANCELLED",
                 "value": "CANCELLED"
+              },
+              {
+                "name": "REFUNDED",
+                "value": "REFUNDED"
               }
             ]
           },
@@ -275,6 +283,30 @@
           },
           "Order": {
             "fields": {
+              "cancelReason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancelledAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "cancelledBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -358,6 +390,15 @@
             },
             "storage": {
               "fields": {
+                "cancelReason": {
+                  "column": "cancelReason"
+                },
+                "cancelledAt": {
+                  "column": "cancelledAt"
+                },
+                "cancelledBy": {
+                  "column": "cancelledBy"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -866,12 +907,30 @@
             "Order": {
               "checks": [
                 {
-                  "expression": "\"status\" IN ('WAITING', 'IN_PREPARATION', 'COMPLETE')",
-                  "name": "Order_status_check_7bdc2957",
+                  "expression": "\"status\" IN ('WAITING', 'IN_PREPARATION', 'COMPLETE', 'CANCELLED')",
+                  "name": "Order_status_check_b8a16260",
                   "prefix": "Order_status_check"
                 }
               ],
               "columns": {
+                "cancelReason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "cancelledAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "cancelledBy": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -1061,8 +1120,8 @@
                   "prefix": "Payment_paymentMethod_check"
                 },
                 {
-                  "expression": "\"status\" IN ('PENDING', 'PAID', 'FAILED', 'CANCELLED')",
-                  "name": "Payment_status_check_2a508822",
+                  "expression": "\"status\" IN ('PENDING', 'PAID', 'FAILED', 'CANCELLED', 'REFUNDED')",
+                  "name": "Payment_status_check_f11e0b8c",
                   "prefix": "Payment_status_check"
                 }
               ],
@@ -1251,7 +1310,8 @@
               "values": [
                 "WAITING",
                 "IN_PREPARATION",
-                "COMPLETE"
+                "COMPLETE",
+                "CANCELLED"
               ]
             },
             "PaymentMethod": {
@@ -1269,7 +1329,8 @@
                 "PENDING",
                 "PAID",
                 "FAILED",
-                "CANCELLED"
+                "CANCELLED",
+                "REFUNDED"
               ]
             },
             "Role": {
@@ -1285,7 +1346,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "2b8bd276934bebb97ca3d4dc3b4ec0678a06243084d7883cbf485df3d0a79640"
+    "storageHash": "d5727a9cf6cee95fee870f30190722d6e89e33cee9fa254cc38d9e8aa4c4e5a5"
   },
   "execution": {
     "executionHash": "06654deed27fefcc9584a45c168af01b0e3fca1f23119438c544de58642b5369",

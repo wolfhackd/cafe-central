@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'2b8bd276934bebb97ca3d4dc3b4ec0678a06243084d7883cbf485df3d0a79640'>;
+  StorageHashBase<'d5727a9cf6cee95fee870f30190722d6e89e33cee9fa254cc38d9e8aa4c4e5a5'>;
 export type ExecutionHash =
   ExecutionHashBase<'06654deed27fefcc9584a45c168af01b0e3fca1f23119438c544de58642b5369'>;
 export type ProfileHash =
@@ -286,8 +286,8 @@ type FieldTypeOverrides = {
       };
       readonly Order: {
         readonly status: {
-          readonly output: 'WAITING' | 'IN_PREPARATION' | 'COMPLETE';
-          readonly input: 'WAITING' | 'IN_PREPARATION' | 'COMPLETE';
+          readonly output: 'WAITING' | 'IN_PREPARATION' | 'COMPLETE' | 'CANCELLED';
+          readonly input: 'WAITING' | 'IN_PREPARATION' | 'COMPLETE' | 'CANCELLED';
         };
       };
       readonly Payment: {
@@ -296,8 +296,8 @@ type FieldTypeOverrides = {
           readonly input: 'CREDIT_CARD' | 'DEBIT_CARD' | 'PIX' | 'CASH';
         };
         readonly status: {
-          readonly output: 'PENDING' | 'PAID' | 'FAILED' | 'CANCELLED';
-          readonly input: 'PENDING' | 'PAID' | 'FAILED' | 'CANCELLED';
+          readonly output: 'PENDING' | 'PAID' | 'FAILED' | 'CANCELLED' | 'REFUNDED';
+          readonly input: 'PENDING' | 'PAID' | 'FAILED' | 'CANCELLED' | 'REFUNDED';
         };
       };
     };
@@ -329,8 +329,8 @@ type ColumnTypeOverrides = {
     };
     readonly Order: {
       readonly status: {
-        readonly output: 'WAITING' | 'IN_PREPARATION' | 'COMPLETE';
-        readonly input: 'WAITING' | 'IN_PREPARATION' | 'COMPLETE';
+        readonly output: 'WAITING' | 'IN_PREPARATION' | 'COMPLETE' | 'CANCELLED';
+        readonly input: 'WAITING' | 'IN_PREPARATION' | 'COMPLETE' | 'CANCELLED';
       };
     };
     readonly Payment: {
@@ -339,8 +339,8 @@ type ColumnTypeOverrides = {
         readonly input: 'CREDIT_CARD' | 'DEBIT_CARD' | 'PIX' | 'CASH';
       };
       readonly status: {
-        readonly output: 'PENDING' | 'PAID' | 'FAILED' | 'CANCELLED';
-        readonly input: 'PENDING' | 'PAID' | 'FAILED' | 'CANCELLED';
+        readonly output: 'PENDING' | 'PAID' | 'FAILED' | 'CANCELLED' | 'REFUNDED';
+        readonly input: 'PENDING' | 'PAID' | 'FAILED' | 'CANCELLED' | 'REFUNDED';
       };
     };
   };
@@ -380,6 +380,9 @@ export namespace Models {
     readonly [RelationKeys]?: never;
   };
   export type public_Order = {
+    cancelReason: FieldOutputTypes['public']['Order']['cancelReason'];
+    cancelledAt: FieldOutputTypes['public']['Order']['cancelledAt'];
+    cancelledBy: FieldOutputTypes['public']['Order']['cancelledBy'];
     createdAt: FieldOutputTypes['public']['Order']['createdAt'];
     id: FieldOutputTypes['public']['Order']['id'];
     status: FieldOutputTypes['public']['Order']['status'];
@@ -547,6 +550,25 @@ type ContractBase = Omit<
             };
             readonly Order: {
               columns: {
+                readonly cancelReason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly cancelledAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly cancelledBy: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -833,7 +855,7 @@ type ContractBase = Omit<
           readonly valueSet: {
             readonly OrderStatus: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['WAITING', 'IN_PREPARATION', 'COMPLETE'];
+              readonly values: readonly ['WAITING', 'IN_PREPARATION', 'COMPLETE', 'CANCELLED'];
             };
             readonly PaymentMethod: {
               readonly kind: 'valueSet';
@@ -841,7 +863,7 @@ type ContractBase = Omit<
             };
             readonly PaymentStatus: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['PENDING', 'PAID', 'FAILED', 'CANCELLED'];
+              readonly values: readonly ['PENDING', 'PAID', 'FAILED', 'CANCELLED', 'REFUNDED'];
             };
             readonly Role: {
               readonly kind: 'valueSet';
@@ -976,6 +998,22 @@ type ContractBase = Omit<
           };
           readonly Order: {
             readonly fields: {
+              readonly cancelReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly cancelledAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly cancelledBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -1034,6 +1072,9 @@ type ContractBase = Omit<
               readonly table: 'Order';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly cancelReason: { readonly column: 'cancelReason' };
+                readonly cancelledAt: { readonly column: 'cancelledAt' };
+                readonly cancelledBy: { readonly column: 'cancelledBy' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
                 readonly status: { readonly column: 'status' };
@@ -1268,6 +1309,7 @@ type ContractBase = Omit<
               { readonly name: 'WAITING'; readonly value: 'WAITING' },
               { readonly name: 'IN_PREPARATION'; readonly value: 'IN_PREPARATION' },
               { readonly name: 'COMPLETE'; readonly value: 'COMPLETE' },
+              { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
             ];
           };
           readonly PaymentMethod: {
@@ -1286,6 +1328,7 @@ type ContractBase = Omit<
               { readonly name: 'PAID'; readonly value: 'PAID' },
               { readonly name: 'FAILED'; readonly value: 'FAILED' },
               { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
+              { readonly name: 'REFUNDED'; readonly value: 'REFUNDED' },
             ];
           };
           readonly Role: {
@@ -1301,6 +1344,7 @@ type ContractBase = Omit<
             { readonly name: 'WAITING'; readonly value: 'WAITING' },
             { readonly name: 'IN_PREPARATION'; readonly value: 'IN_PREPARATION' },
             { readonly name: 'COMPLETE'; readonly value: 'COMPLETE' },
+            { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
           ];
           readonly PaymentMethod: readonly [
             { readonly name: 'CREDIT_CARD'; readonly value: 'CREDIT_CARD' },
@@ -1313,6 +1357,7 @@ type ContractBase = Omit<
             { readonly name: 'PAID'; readonly value: 'PAID' },
             { readonly name: 'FAILED'; readonly value: 'FAILED' },
             { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
+            { readonly name: 'REFUNDED'; readonly value: 'REFUNDED' },
           ];
           readonly Role: readonly [
             { readonly name: 'ADMIN'; readonly value: 'ADMIN' },

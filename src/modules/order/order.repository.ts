@@ -22,9 +22,12 @@ export class OrderRepository implements OrderRepositoryInterface {
         return await this.prisma.db.orm.public.Order.whereUnique({ id: orderId }).include('payment').first();
     }
 
-    async deleteOrder(orderId: string): Promise<void> {
-        await this.prisma.db.orm.public.Order.whereUnique({ id: orderId }).delete();
+    async deleteOrder(orderId: string): Promise<boolean> {
+        const deletedOrder = await this.prisma.db.orm.public.Order.whereUnique({ id: orderId }).delete();
+        return deletedOrder !== null;
     }
 
-    
+    async cancelOrder(orderId: string, cancelReason: string, cancelledBy: string): Promise<Order | null> {
+        return await this.prisma.db.orm.public.Order.whereUnique({ id: orderId }).update({ status: "CANCELLED", cancelReason, cancelledAt: new Date(), cancelledBy });
+    }
 }

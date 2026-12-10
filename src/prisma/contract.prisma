@@ -11,6 +11,7 @@ enum PaymentStatus {
   PAID
   FAILED
   CANCELLED
+  REFUNDED
 }
 
 enum Role {
@@ -22,6 +23,7 @@ enum OrderStatus {
   WAITING
   IN_PREPARATION
   COMPLETE
+  CANCELLED
 }
 
 model Employee {
@@ -46,16 +48,24 @@ model Employee {
 //   Orders    Order[]
 // }
 model Order {
-  id          Uuid        @id @onCreate(uuid(7))
+  id           Uuid        @id @onCreate(uuid(7))
   // customerId  Uuid
-  totalAmount Decimal
-  status      OrderStatus @default(WAITING)
-  createdAt   DateTime    @default(now()) @onCreate(now())
-  updatedAt   DateTime    @default(now()) @onUpdate(now())
+  totalAmount  Decimal
+  // Novo status do pedido "CANCELLED" adicionado
+  status       OrderStatus @default(WAITING)
+  createdAt    DateTime    @default(now()) @onCreate(now())
+  updatedAt    DateTime    @default(now()) @onUpdate(now())
+  //Posso colocar um campo de observação de pedido aqui
+  //observation String?
+
+  //Cancel
+  cancelledAt  DateTime?
+  cancelReason String?
+  cancelledBy  Uuid?
 
   // customer    Customer    @relation(fields: [customerId], references: [id])
-  OrderItems  OrderItem[]
-  payment     Payment?
+  OrderItems   OrderItem[]
+  payment      Payment?
 }
 
 model OrderItem {
